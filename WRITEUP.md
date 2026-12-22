@@ -1,28 +1,47 @@
-# Bellhaven CRM Ownership Sync: Writeup
+# Bellhaven CRM Ownership Sync
 
-**Mehak Saini** | Time spent: about 5 hours in August, plus about 1.5 hours in December
+**Mehak Saini**
 
-I first built this in August for an earlier round of this exercise. For this CRM copy I re-ran it, found something it had missed, and improved it.
+Time spent: about 5 hours in August, plus about 1.5 hours in December
 
-**Why it matters.** A wrong parent sends billing to the wrong company. Moving an account that still owes money can break collections, and merging a sold facility switches off the new owner's record. So nothing changes without a person approving it.
+I first built this tool in August for an earlier round. This time I ran it again on the new CRM copy, found a community it had missed, and made it better.
 
-**Result.** 35 communities checked against 121 accounts, 27 proposals: 4 accounts moved to Bellhaven (2 also renamed), 7 renamed only, 2 handled with the CHOW rule, 4 missing accounts created, 7 duplicates marked Inactive, and 3 flagged Needs Review. The CRM now has 127 accounts, all 35 communities sit under Bellhaven, and a re-run gives 0 proposals.
+## What it does
 
-**Matching.** Street address plus zip comes first, after making both sides look the same ("Northwest"/"NW", "Pike"/"Pk"). If that fails, I use city, state and name similarity (0.86 or higher). Scores from 0.60 to 0.86 only go to a person for review. I do not match on phone, because the website and CRM show different numbers for the same facility.
+The tool reads the Bellhaven website, compares it with the CRM, and suggests fixes. I look at the evidence and approve or reject each one. Nothing changes in the CRM without approval.
 
-**Judgment calls**
-- **Tiffin and Marietta** have revenue and unpaid AR, so the SOP applies: a new account under Bellhaven, the old one left as is, linked with `chow_current_account`.
-- **Findlay** is on the home page but missing from the website directory, so a scraper that reads only the directory never sees it. It has $22,000 revenue and zero AR, so it is re-parented directly.
-- **Sandusky** has two accounts at one address and is not on the website. That looks like a sale, not a duplicate, so I flag it as Needs Review.
-- **Duplicates** are found by address, not name. The record with the most revenue survives, then the one already under Bellhaven.
+## What I found
 
-**Changed in December**
-- The scraper also follows community links on the home and About pages. This is how Findlay was found.
-- The run stops before writing proposals if the website shows over 20% fewer communities than the last good run.
-- A failed CRM write is no longer saved as "decided".
-- In a CHOW, the old account gets only `chow_current_account`. August also added a note.
-- New accounts use the CRM's own care type wording.
+The website has 35 communities and the CRM had 121 accounts. The tool suggested 27 fixes:
 
-**How I used AI.** I used Claude as a coding and checking partner. It helped write the code and tests, and checking the August version with it brought up the missing Findlay page. The decisions stayed with me: I ran the pipeline, reviewed the evidence, approved or rejected each proposal, and checked the final CRM.
+- 11 accounts had the wrong parent or an old name
+- 4 communities were missing, so I added them
+- 7 were duplicates, so I marked them Inactive
+- 2 needed the change of ownership rule
+- 3 were not on the website, so I marked them Needs Review
 
-**What I would do next.** Auto-approve exact single-address matches so people only see unclear ones, fix wrong addresses (Portsmouth has a wrong zip, Ashtabula has a PO box), and confirm ownership with a second source such as state licensing data.
+The CRM now has 127 accounts, and all 35 communities are under Bellhaven. When I run the tool again, it finds nothing left to fix.
+
+## How I matched accounts
+
+I match on street address and zip first, because names change but addresses usually don't. If that doesn't work, I compare city, state and name. If the match is weak, a person has to check it. I don't use phone numbers, because they are often different on the website and in the CRM.
+
+## The tricky ones
+
+Tiffin and Marietta still owe money, so I did not move them. I kept the old accounts, created new ones under Bellhaven, and linked them.
+
+Findlay is on the home page but not in the community list, so it was easy to miss. It owes nothing, so I moved it directly under Bellhaven.
+
+Sandusky has two accounts at the same address and is not on the website. It looks like it was sold, so I marked it for review and did not treat it as a duplicate.
+
+## What I improved this time
+
+The tool now checks the home page and About page too. It also stops if the website suddenly shows over 20% fewer communities, because that probably means something is broken. If the CRM does not accept a change, the tool keeps it in the list so it is not lost.
+
+## How I used AI
+
+I used Claude to help write and test the code, and to check my August version. That check is how the missing Findlay page came up. I ran the tool, reviewed the evidence, and made the final decisions.
+
+## What I would do next
+
+I would auto-approve the very clear matches, so people only spend time on the unclear ones. I would also fix wrong addresses in the CRM and use a second source, like state licensing records, to confirm who owns each community.
