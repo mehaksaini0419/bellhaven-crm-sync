@@ -23,6 +23,6 @@ I first built this in August for an earlier round of this exercise. For this CRM
 - In a CHOW, the old account gets only `chow_current_account`. August also added a note.
 - New accounts use the CRM's own care type wording.
 
-**How I used AI.** Heavily. Claude helped write the code and tests, compared the December data with August, and found the Findlay gap while checking the August version. I reviewed the proposals and evidence and made the approve/reject decisions in the app.
+**How I used AI.** I used Claude as a coding and checking partner. It helped write the code and tests, and checking the August version with it brought up the missing Findlay page. The decisions stayed with me: I ran the pipeline, reviewed the evidence, approved or rejected each proposal, and checked the final CRM.
 
 **What I would do next.** Auto-approve exact single-address matches so people only see unclear ones, fix wrong addresses (Portsmouth has a wrong zip, Ashtabula has a PO box), and confirm ownership with a second source such as state licensing data.
