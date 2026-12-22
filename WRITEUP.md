@@ -4,6 +4,10 @@
 
 I first built this in August for an earlier round of this exercise. For this CRM copy I re-ran it, found something it had missed, and improved it.
 
+**Why it matters.** A wrong parent sends billing to the wrong company. Moving an account that still owes money can break collections, and merging a sold facility switches off the new owner's record. So nothing changes without a person approving it.
+
+**Result.** 35 communities checked against 121 accounts, 27 proposals: 4 accounts moved to Bellhaven (2 also renamed), 7 renamed only, 2 handled with the CHOW rule, 4 missing accounts created, 7 duplicates marked Inactive, and 3 flagged Needs Review. The CRM now has 127 accounts, all 35 communities sit under Bellhaven, and a re-run gives 0 proposals.
+
 **Matching.** Street address plus zip comes first, after making both sides look the same ("Northwest"/"NW", "Pike"/"Pk"). If that fails, I use city, state and name similarity (0.86 or higher). Scores from 0.60 to 0.86 only go to a person for review. I do not match on phone, because the website and CRM show different numbers for the same facility.
 
 **Judgment calls**

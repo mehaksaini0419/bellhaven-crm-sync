@@ -121,4 +121,13 @@ matcher.py      normalisation, matching, classification
 store.py        decision fingerprints (sqlite) - idempotency
 pipeline.py     orchestration, read-only
 app.py          review UI + the approved-write path
+verify.py       re-pulls the CRM and checks the end state
+
+test_matcher.py, test_guardrail.py   offline tests, no token needed
+
+Helpers:
+explore.py      first look at what the API returns
+show.py         print the proposal queue in the terminal
+lookup.py       search a saved CRM snapshot by hand
+reopen.py       reopen a past decision so it can be reviewed again
 ```
