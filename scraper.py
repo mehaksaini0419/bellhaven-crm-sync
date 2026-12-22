@@ -21,7 +21,12 @@ def _soup(url):
 
 
 def _listing_slugs():
-    """Walk the paginated directory and collect every community slug."""
+    """Collect every community slug: the paginated directory plus other pages.
+
+    The directory is not complete. Bellhaven Meadows of Findlay is announced on
+    the home page and has its own detail page, but is missing from the
+    directory, so config.EXTRA_LINK_PAGES are checked for community links too.
+    """
     slugs, page = [], 1
     while True:
         s = _soup(f"{config.SITE}/communities?page={page}")
@@ -37,6 +42,10 @@ def _listing_slugs():
         if page > 25:  # safety
             break
         time.sleep(config.POLITE_DELAY_SEC)
+    for path in config.EXTRA_LINK_PAGES:
+        s = _soup(f"{config.SITE}{path}")
+        slugs.extend(a["href"] for a in s.select('a[href^="/communities/"]'))
+
     # de-duplicate, preserve order
     seen, out = set(), []
     for h in slugs:

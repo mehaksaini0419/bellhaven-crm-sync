@@ -60,3 +60,35 @@ def history():
         ).fetchall()
     return [{"fp": r[0], "decision": r[1], "proposal": json.loads(r[2]),
              "decided_at": r[3]} for r in rows]
+
+
+# --- Scrape guardrail -------------------------------------------------------
+def _ensure_runs_table(c):
+    c.execute("CREATE TABLE IF NOT EXISTS scrape_runs (ran_at TEXT NOT NULL, n INTEGER NOT NULL)")
+
+
+def last_scrape_count():
+    """Community count from the last scrape that passed the check, or None on the first run."""
+    with _conn() as c:
+        _ensure_runs_table(c)
+        row = c.execute("SELECT n FROM scrape_runs ORDER BY rowid DESC LIMIT 1").fetchone()
+    return row[0] if row else None
+
+
+def save_scrape_count(n):
+    """Remember a good scrape. Only call this AFTER scrape_drop_problem() said OK."""
+    with _conn() as c:
+        _ensure_runs_table(c)
+        c.execute("INSERT INTO scrape_runs VALUES (?, ?)",
+                  (time.strftime("%Y-%m-%dT%H:%M:%SZ"), n))
+
+
+def scrape_drop_problem(n, last, max_drop):
+    """Return a message if n is a suspicious drop from last, else None.
+    No previous run (last is None/0) means nothing to compare, so it passes."""
+    if not last:
+        return None
+    if n < last * (1 - max_drop):
+        return (f"website shows {n} communities but the last good run had {last} "
+                f"(more than a {max_drop:.0%} drop)")
+    return None

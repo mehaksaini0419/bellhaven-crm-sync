@@ -20,6 +20,17 @@ BASE = "https://analyst-assessment-production.up.railway.app"
 API = f"{BASE}/api/v1"
 SITE = BASE
 
+# Pages besides the directory that can link to a community (new openings are
+# announced on the home page before they reach the directory).
+EXTRA_LINK_PAGES = ["/", "/about"]
+
+# Website wording -> the care_type values the CRM already uses.
+CARE_TYPE_MAP = {
+    "Short-Term Rehabilitation": "Skilled Nursing",
+    "Nursing": "Skilled Nursing",
+    "Memory Support": "Memory Care",
+}
+
 # The parent account every Bellhaven community should sit under.
 BELLHAVEN_PARENT_NAME = "Bellhaven Senior Living (Parent Account)"
 
@@ -29,6 +40,12 @@ BELLHAVEN_PARENT_NAME = "Bellhaven Senior Living (Parent Account)"
 NAME_CONFIDENT = 0.86
 # Below this we do not propose anything automatically; a human decides.
 NAME_REVIEW_FLOOR = 0.60
+
+# --- Safety guardrail ---------------------------------------------------
+# If the website suddenly shows this much fewer communities than the last good
+# run, assume the scrape is broken (site down, layout change) and stop BEFORE
+# any proposal is written. Change this number to make the check stricter/looser.
+MAX_SCRAPE_DROP = 0.20
 
 # --- Files --------------------------------------------------------------
 DATA_DIR = "data"

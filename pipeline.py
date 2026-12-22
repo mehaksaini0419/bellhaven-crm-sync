@@ -40,6 +40,16 @@ def run(skip_scrape=False):
         website = scraper.scrape()
         print(f"      {len(website)} communities")
 
+    # Guardrail: a broken scrape must never turn into "missing from CRM" or
+    # "new account" proposals. Stop here, before anything is written.
+    problem = store.scrape_drop_problem(len(website), store.last_scrape_count(),
+                                        config.MAX_SCRAPE_DROP)
+    if problem:
+        raise SystemExit(f"STOP: {problem}. No proposals were written; "
+                         f"previous proposals.json is unchanged.")
+    if not skip_scrape:  # a reused file is not a fresh good scrape
+        store.save_scrape_count(len(website))
+
     # 2. CRM
     print("[2/4] pulling CRM accounts...")
     crm = CRMClient()

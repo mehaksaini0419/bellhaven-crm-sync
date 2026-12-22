@@ -101,10 +101,12 @@ def apply_action(p):
         # 1. create the successor account under the correct parent
         new = crm.create_account(a["new_account_fields"])
         new_id = new.get("account_id") if isinstance(new, dict) else None
-        # 2. point the old account at it, leaving parent_id untouched
+        if not new_id:
+            raise RuntimeError("CHOW: successor was not created; old account left untouched")
+        # 2. point the old account at it. SOP says leave the old account exactly
+        #    as is, so this is the ONLY field we write on it (no parent_id, no note).
         old = crm.patch_account(a["old_account_id"], {
             "chow_current_account": new_id,
-            "note": a["old_account_note"],
         })
         return {"created": new, "old_updated": old}
 
@@ -193,7 +195,10 @@ def decide():
         try:
             result = apply_action(p)
         except Exception as e:
-            result = {"error": str(e)}
+            # Do not record it: a failed write is not a decision, and recording
+            # it would hide the proposal while the CRM is still wrong.
+            return (f"The CRM did not accept this change, so it was NOT recorded: {e}. "
+                    f"Check the CRM browser, then go back and try again."), 502
     store.record(p, decision, result)
     return redirect(url_for("index"))
 

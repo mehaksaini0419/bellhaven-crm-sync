@@ -28,7 +28,9 @@ jobs:
           restore-keys: bellhaven-decisions-
 
       - name: Run tests
-        run: python test_matcher.py
+        run: |
+          python test_matcher.py
+          python test_guardrail.py
 
       # Skipped rather than failed when no credential is configured, so a fork
       # or a fresh clone still gets a green run from the test suite alone.

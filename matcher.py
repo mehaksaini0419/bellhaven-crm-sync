@@ -59,6 +59,12 @@ def norm_street(s):
     return " ".join(_ST_ABBR.get(t, t) for t in s.split())
 
 
+def crm_care_type(loc):
+    """First care offering, translated into the CRM's own care_type wording."""
+    first = (loc.get("care_offerings") or [""])[0]
+    return config.CARE_TYPE_MAP.get(first, first)
+
+
 def addr_key(street, zipc):
     """Canonical address identity: normalised street + zip."""
     ns, nz = norm_street(street), str(zipc or "").strip()
@@ -219,7 +225,7 @@ def classify(website_rows, accounts, bellhaven_parent_id):
                         "name": loc["name"],
                         "parent_id": bellhaven_parent_id,
                         "status": "Active",
-                        "care_type": (loc.get("care_offerings") or [""])[0],
+                        "care_type": crm_care_type(loc),
                         "billing_street": loc.get("street"),
                         "billing_city": loc.get("city"),
                         "billing_state": loc.get("state"),
@@ -260,7 +266,7 @@ def classify(website_rows, accounts, bellhaven_parent_id):
                             "name": loc["name"],
                             "parent_id": bellhaven_parent_id,
                             "status": "Active",
-                            "care_type": (loc.get("care_offerings") or [""])[0],
+                            "care_type": crm_care_type(loc),
                             "billing_street": loc.get("street"),
                             "billing_city": loc.get("city"),
                             "billing_state": loc.get("state"),
