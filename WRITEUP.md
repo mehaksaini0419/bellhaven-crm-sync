@@ -1,6 +1,6 @@
 # Bellhaven CRM Ownership Sync: Writeup
 
-**Mehak Saini** | Time spent is given in the submission form (August: about 5 hours, plus the December work)
+**Mehak Saini** | Time spent: about 5 hours in August, plus about 1.5 hours in December
 
 I first built this in August for an earlier round of this exercise. For this CRM copy I re-ran it, found something it had missed, and improved it.
 
